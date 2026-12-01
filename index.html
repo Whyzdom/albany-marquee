@@ -1,0 +1,844 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <title>Albany Lions Marquee</title>
+  <style>
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      background: #000;
+      overflow: hidden;
+      cursor: none;
+      color: #fff;
+      font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+      -webkit-user-select: none;
+      user-select: none;
+    }
+    * { cursor: none; box-sizing: border-box; }
+    #player,
+    #fallback {
+      position: absolute;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      left: 0;
+    }
+    #player { display: none; background: #000; }
+    #player iframe,
+    #player video,
+    #player img {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      border: 0;
+      background: #000;
+    }
+    #player video,
+    #player img {
+      object-fit: contain;
+    }
+    #fallback {
+      display: none;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      background: #000;
+    }
+    .mark {
+      padding: 24px;
+    }
+    .school {
+      font-size: 18px;
+      letter-spacing: 0.55em;
+      font-weight: 600;
+      color: #fff;
+      margin: 0 0 8px 2px;
+    }
+    .mascot {
+      font-family: Georgia, "Times New Roman", Times, serif;
+      font-size: 64px;
+      font-weight: 700;
+      color: #fff;
+      letter-spacing: 0.16em;
+      line-height: 1;
+      margin: 0;
+    }
+    .rule {
+      width: 72px;
+      height: 3px;
+      background: #C8102E;
+      margin: 22px auto 16px;
+    }
+    #tv-name {
+      color: #C8102E;
+      letter-spacing: 0.22em;
+      font-size: 16px;
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+    #fallback-msg {
+      color: #8a8a8a;
+      font-size: 13px;
+      letter-spacing: 0.04em;
+      margin-top: 14px;
+    }
+    @media (min-width: 1200px) {
+      .school { font-size: 22px; }
+      .mascot { font-size: 84px; }
+    }
+    #ticker {
+      display: none;
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 48px;
+      background: #C8102E;
+      color: #fff;
+      overflow: hidden;
+      z-index: 10;
+      align-items: center;
+    }
+    #ticker.show { display: flex; }
+    #ticker-track {
+      white-space: nowrap;
+      padding: 0 28px;
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+    }
+    #ticker.center { justify-content: center; }
+    #ticker.scroll #ticker-track {
+      padding-left: 100%;
+      animation: marquee-ticker 22s linear infinite;
+    }
+    @keyframes marquee-ticker {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-100%); }
+    }
+    #enroll {
+      display: none;
+      position: absolute;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      left: 0;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      background: #000;
+      z-index: 8;
+    }
+    #enroll.show { display: flex; }
+    #enroll .enroll-label {
+      color: #C8102E;
+      letter-spacing: 0.22em;
+      font-size: 16px;
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+    #enroll-code {
+      font-family: Georgia, "Times New Roman", Times, serif;
+      font-size: 96px;
+      font-weight: 700;
+      letter-spacing: 0.18em;
+      color: #fff;
+      line-height: 1;
+      margin: 18px 0 20px;
+    }
+    #enroll-help {
+      color: #cfcfcf;
+      font-size: 22px;
+      max-width: 18em;
+      margin: 0 auto;
+      line-height: 1.4;
+      letter-spacing: 0.02em;
+    }
+    #enroll-help strong { color: #fff; }
+    @media (max-width: 800px) {
+      #enroll-code { font-size: 64px; }
+      #enroll-help { font-size: 18px; }
+    }
+  </style>
+</head>
+<body data-content-type="fallback">
+  <div id="player" aria-hidden="true"></div>
+  <div id="fallback">
+    <div class="mark">
+      <div class="school">ALBANY</div>
+      <div class="mascot">LIONS</div>
+      <div class="rule"></div>
+      <div id="tv-name">TV 1</div>
+      <div id="fallback-msg">Waiting for content</div>
+    </div>
+  </div>
+  <div id="enroll" aria-hidden="true">
+    <div class="mark">
+      <div class="school">ALBANY</div>
+      <div class="mascot">LIONS</div>
+      <div class="rule"></div>
+      <div class="enroll-label">New screen</div>
+      <div id="enroll-code">————</div>
+      <p id="enroll-help">Open the Marquee control page and add code <strong id="enroll-code-repeat">————</strong>.</p>
+    </div>
+  </div>
+  <div id="ticker" aria-hidden="true"><div id="ticker-track"></div></div>
+  <script>
+    (function () {
+      // Paste the Apps Script config URL here, including ?config=1
+      // Example: "https://script.google.com/macros/s/DEPLOYMENT_ID/exec?config=1"
+      // Leave as "config.json" to use the local file instead.
+      // A ?config= URL on the page address overrides this value.
+      var CONFIG_URL = "config.json";
+      var DEFAULT_POLL_MS = 60000;
+      var DEFAULT_RELOAD_HOUR = 3;
+      var DEFAULT_SLIDE_MS = 8000;
+      var DEFAULT_ITEM_SECONDS = 15;
+
+      var player = document.getElementById("player");
+      var fallback = document.getElementById("fallback");
+      var tvNameEl = document.getElementById("tv-name");
+      var fallbackMsgEl = document.getElementById("fallback-msg");
+
+      var tvParam = getQueryParam("tv");
+      var device = initDevice(tvParam);
+      var tvId = device.id;
+      var tvName = device.fromQuery ? (tvParam.indexOf("tv") === 0 ? tvParam : "TV " + tvParam) : "New screen";
+      var lastKey = null;
+      var lastOk = false;
+      var playlistTimer = null;
+      var playlistIndex = 0;
+      var currentPlaylist = null;
+      var pollTimer = null;
+      var tickerEl = document.getElementById("ticker");
+      var tickerTrack = document.getElementById("ticker-track");
+      var enrollEl = document.getElementById("enroll");
+      var lastBanner = null;
+      var resolvedConfigUrl = resolveConfigUrl();
+
+      document.addEventListener("contextmenu", prevent);
+      document.addEventListener("selectstart", prevent);
+      document.addEventListener("dragstart", prevent);
+
+      tvNameEl.textContent = tvName;
+      document.body.setAttribute("data-device-id", device.id);
+      showFallback("Loading…");
+      loadConfig(true);
+      scheduleNightlyReload(DEFAULT_RELOAD_HOUR);
+
+      function prevent(e) {
+        e.preventDefault();
+      }
+
+      function getQueryParam(name) {
+        var q = (location.search || "").replace(/^\?/, "").split("&");
+        var i, parts, key, val;
+        for (i = 0; i < q.length; i++) {
+          if (!q[i]) continue;
+          parts = q[i].split("=");
+          key = decodeURIComponent(parts[0] || "");
+          val = decodeURIComponent(parts.slice(1).join("=") || "");
+          if (key === name && val) return val;
+        }
+        return "";
+      }
+
+      function currentPollMs() {
+        return window.__pollMs || DEFAULT_POLL_MS;
+      }
+
+      function resolveConfigUrl() {
+        var fromQuery = getQueryParam("config");
+        if (fromQuery) return fromQuery;
+        if (CONFIG_URL && String(CONFIG_URL).trim()) return String(CONFIG_URL).trim();
+        return "config.json";
+      }
+
+      function usesCheckin() {
+        var url = resolvedConfigUrl || "";
+        if (!url || url === "config.json") return false;
+        if (/\.json(\?|$)/i.test(url)) return false;
+        return /^https?:/i.test(url) || url.indexOf("/") === 0 || url.indexOf("exec") !== -1;
+      }
+
+      function withCacheBust(url) {
+        var sep = url.indexOf("?") >= 0 ? "&" : "?";
+        return url + sep + "t=" + new Date().getTime();
+      }
+
+      function checkinUrl() {
+        var url = withCacheBust(resolvedConfigUrl);
+        url += "&checkin=1&deviceId=" + encodeURIComponent(device.id);
+        if (device.code) url += "&code=" + encodeURIComponent(device.code);
+        if (device.fromQuery) url += "&alias=" + encodeURIComponent(device.id);
+        try {
+          url += "&ua=" + encodeURIComponent(navigator.userAgent || "");
+        } catch (e) {}
+        try {
+          url += "&sw=" + encodeURIComponent(String((window.screen && screen.width) || window.innerWidth || 0));
+          url += "&sh=" + encodeURIComponent(String((window.screen && screen.height) || window.innerHeight || 0));
+        } catch (e2) {}
+        return url;
+      }
+
+      function schedulePoll(ms) {
+        if (pollTimer) clearTimeout(pollTimer);
+        pollTimer = setTimeout(function () {
+          loadConfig(false);
+        }, ms);
+      }
+
+      function loadConfig(isFirst) {
+        var url = usesCheckin() ? checkinUrl() : withCacheBust(resolvedConfigUrl);
+        fetchJson(url, function (err, config) {
+          if (err || !config || typeof config !== "object") {
+            if (isFirst || !lastOk) {
+              showFallback(err ? "Can't load schedule" : "Schedule is not valid");
+              lastKey = "fallback-error";
+            }
+            schedulePoll(currentPollMs());
+            return;
+          }
+
+          if (config.reloadHour !== undefined && !window.__reloadScheduledCustom) {
+            window.__reloadScheduledCustom = true;
+            scheduleNightlyReload(toInt(config.reloadHour, DEFAULT_RELOAD_HOUR));
+          }
+
+          if (usesCheckin()) {
+            handleCheckin(config);
+          } else {
+            handleStaticConfig(config);
+          }
+          schedulePoll(currentPollMs());
+        });
+      }
+
+      function handleCheckin(res) {
+        var entry, key;
+        if (res.status === "pending") {
+          if (res.code && res.code !== device.code) {
+            device.code = res.code;
+            storageSet("marqueePairCode", res.code);
+          }
+          window.__pollMs = toInt(res.pollSeconds, 8) * 1000;
+          if (window.__pollMs < 4000) window.__pollMs = 4000;
+          lastOk = true;
+          lastKey = "enroll-" + (res.code || device.code);
+          showEnroll(res.code || device.code);
+          return;
+        }
+        if (res.status === "active" || res.assigned) {
+          window.__pollMs = toInt(res.pollSeconds, 60) * 1000;
+          if (window.__pollMs < 10000) window.__pollMs = 10000;
+          hideEnroll();
+          if (res.deviceId) tvId = res.deviceId;
+          tvName = res.name || tvName;
+          tvNameEl.textContent = tvName;
+          applyBanner(res.banner || "");
+          entry = res.item || res["default"] || res.default;
+          key = stableKey(entry);
+          lastOk = true;
+          if (key === lastKey) return;
+          lastKey = key;
+          applyEntry(entry);
+          return;
+        }
+        if (res.ok === false || res.status === "error") {
+          if (!lastOk) showFallback(res.error || "Can't load schedule");
+          return;
+        }
+        handleStaticConfig(res);
+      }
+
+      function handleStaticConfig(config) {
+        window.__pollMs = toInt(config.pollSeconds, 60) * 1000;
+        if (window.__pollMs < 10000) window.__pollMs = 10000;
+        hideEnroll();
+        tvName = getTvName(config, tvId);
+        tvNameEl.textContent = tvName;
+        applyBanner(resolveBanner(config, tvId));
+        var entry = resolveEntry(config, tvId);
+        var key = stableKey(entry);
+        lastOk = true;
+        if (key === lastKey) return;
+        lastKey = key;
+        applyEntry(entry);
+      }
+
+      function initDevice(tvQuery) {
+        var id, code;
+        if (tvQuery) {
+          return { id: tvQuery, code: "", fromQuery: true };
+        }
+        id = storageGet("marqueeDeviceId");
+        code = storageGet("marqueePairCode");
+        if (!id || !/^[A-Za-z0-9_-]{12,64}$/.test(id)) {
+          id = "dev" + randomChars("abcdefghijklmnopqrstuvwxyz0123456789", 16);
+          storageSet("marqueeDeviceId", id);
+        }
+        if (!code || !/^[A-Z0-9]{4,6}$/.test(code)) {
+          code = randomChars("ABCDEFGHJKMNPQRSTUVWXYZ23456789", 4);
+          storageSet("marqueePairCode", code);
+        }
+        return { id: id, code: code, fromQuery: false };
+      }
+
+      function randomChars(alphabet, n) {
+        var s = "", i;
+        for (i = 0; i < n; i++) s += alphabet.charAt(Math.floor(Math.random() * alphabet.length));
+        return s;
+      }
+
+      function storageGet(key) {
+        try { return window.localStorage ? localStorage.getItem(key) : ""; } catch (e) { return ""; }
+      }
+
+      function storageSet(key, value) {
+        try { if (window.localStorage) localStorage.setItem(key, value); } catch (e) {}
+      }
+
+      function showEnroll(code) {
+        var value = String(code || "————");
+        hideFallbackAndPlayer();
+        if (enrollEl) {
+          enrollEl.classList.add("show");
+          enrollEl.setAttribute("aria-hidden", "false");
+        }
+        if ($("enroll-code")) $("enroll-code").textContent = value;
+        if ($("enroll-code-repeat")) $("enroll-code-repeat").textContent = value;
+        applyBanner("");
+        document.body.setAttribute("data-content-type", "enroll");
+        document.body.setAttribute("data-enroll-code", value);
+        document.body.setAttribute("data-tv", tvId);
+        document.body.setAttribute("data-tv-name", "New screen");
+        document.body.setAttribute("data-device-id", device.id);
+        document.body.setAttribute("data-content-url", "");
+      }
+
+      function hideEnroll() {
+        if (!enrollEl) return;
+        enrollEl.classList.remove("show");
+        enrollEl.setAttribute("aria-hidden", "true");
+      }
+
+      function hideFallbackAndPlayer() {
+        if (player) {
+          player.style.display = "none";
+          player.innerHTML = "";
+          player.setAttribute("aria-hidden", "true");
+        }
+        if (fallback) fallback.style.display = "none";
+      }
+
+      function $(id) { return document.getElementById(id); }
+
+      function fetchJson(url, callback) {
+        var done = false;
+        var timer;
+        function finish(err, data) {
+          if (done) return;
+          done = true;
+          if (timer) clearTimeout(timer);
+          callback(err, data);
+        }
+        timer = setTimeout(function () { finish(new Error("timeout")); }, 20000);
+
+        function fallbackOrFail(err) {
+          if (shouldTryJsonp(url)) {
+            fetchJsonP(url, finish);
+            return;
+          }
+          finish(err || new Error("fetch failed"));
+        }
+
+        if (window.fetch) {
+          fetch(url, { cache: "no-store", redirect: "follow", credentials: "omit" }).then(function (res) {
+            if (!res.ok) throw new Error("http " + res.status);
+            return res.text();
+          }).then(function (text) {
+            var data;
+            try {
+              data = JSON.parse(text);
+            } catch (e) {
+              throw new Error("not json");
+            }
+            finish(null, data);
+          }).catch(function (err) {
+            fallbackOrFail(err);
+          });
+          return;
+        }
+
+        var xhr = new XMLHttpRequest();
+        xhr.open("GET", url, true);
+        xhr.timeout = 20000;
+        xhr.onreadystatechange = function () {
+          if (xhr.readyState !== 4) return;
+          if (xhr.status >= 200 && xhr.status < 300) {
+            try {
+              finish(null, JSON.parse(xhr.responseText));
+            } catch (e) {
+              fallbackOrFail(e);
+            }
+          } else {
+            fallbackOrFail(new Error("http " + xhr.status));
+          }
+        };
+        xhr.onerror = function () { fallbackOrFail(new Error("network")); };
+        xhr.ontimeout = function () { fallbackOrFail(new Error("timeout")); };
+        xhr.send();
+      }
+
+      function shouldTryJsonp(url) {
+        return /^https?:/i.test(url) && !/callback=/.test(url);
+      }
+
+      function fetchJsonP(url, finish) {
+        var name = "__marqueeCb" + new Date().getTime();
+        var script = document.createElement("script");
+        var sep = url.indexOf("?") >= 0 ? "&" : "?";
+        var timeout = setTimeout(function () {
+          cleanup();
+          finish(new Error("timeout"));
+        }, 20000);
+        function cleanup() {
+          clearTimeout(timeout);
+          try { delete window[name]; } catch (e) { window[name] = undefined; }
+          if (script.parentNode) script.parentNode.removeChild(script);
+        }
+        window[name] = function (data) {
+          cleanup();
+          finish(null, data);
+        };
+        script.onerror = function () {
+          cleanup();
+          finish(new Error("jsonp failed"));
+        };
+        script.src = url + sep + "callback=" + name;
+        document.documentElement.appendChild(script);
+      }
+
+      function resolveBanner(config, id) {
+        var map = config.bannerOverrides || config.banners || {};
+        var key = "tv" + id;
+        if (Object.prototype.hasOwnProperty.call(map, id)) return String(map[id] || "");
+        if (Object.prototype.hasOwnProperty.call(map, key)) return String(map[key] || "");
+        if (Object.prototype.hasOwnProperty.call(map, "TV" + id)) return String(map["TV" + id] || "");
+        if (config.banner != null) return String(config.banner);
+        return "";
+      }
+
+      function applyBanner(text) {
+        var value = String(text || "").trim();
+        if (value === lastBanner) return;
+        lastBanner = value;
+        document.body.setAttribute("data-banner", value);
+        if (!tickerEl || !tickerTrack) return;
+        tickerTrack.textContent = value;
+        tickerEl.className = "";
+        if (!value) {
+          tickerEl.style.display = "none";
+          tickerEl.setAttribute("aria-hidden", "true");
+          return;
+        }
+        tickerEl.style.display = "flex";
+        tickerEl.setAttribute("aria-hidden", "false");
+        tickerEl.classList.add("show");
+        if (tickerTrack.scrollWidth > tickerEl.clientWidth - 8) {
+          tickerEl.classList.add("scroll");
+        } else {
+          tickerEl.classList.add("center");
+        }
+      }
+
+      function getTvName(config, id) {
+        var names = config.names || config.tvNames || {};
+        if (names[id]) return String(names[id]);
+        if (names["tv" + id]) return String(names["tv" + id]);
+        return "TV " + id;
+      }
+
+      function resolveEntry(config, id) {
+        var overrides = config.overrides || {};
+        var found = lookupOverride(overrides, id);
+        if (found) return found;
+        return config["default"] || config.default || null;
+      }
+
+      function lookupOverride(overrides, id) {
+        var raw = String(id);
+        var compact = raw.toLowerCase().replace(/[\s_-]/g, "");
+        var want = compact.indexOf("tv") === 0 ? compact : "tv" + compact;
+        var key, normalized;
+        if (overrides[raw]) return overrides[raw];
+        if (overrides["tv" + raw]) return overrides["tv" + raw];
+        if (overrides["TV" + raw]) return overrides["TV" + raw];
+        for (key in overrides) {
+          if (!overrides.hasOwnProperty(key)) continue;
+          normalized = String(key).toLowerCase().replace(/[\s_-]/g, "");
+          if (normalized === compact || normalized === want || "tv" + normalized === want) {
+            return overrides[key];
+          }
+        }
+        return null;
+      }
+
+      function stableKey(entry) {
+        if (!entry || typeof entry !== "object") return "empty";
+        try {
+          return JSON.stringify(entry);
+        } catch (e) {
+          return String(entry);
+        }
+      }
+
+      function applyEntry(entry) {
+        stopPlaylist();
+        if (!entry || !entry.type) {
+          showFallback("Waiting for content");
+          return;
+        }
+        if (entry.type === "playlist") {
+          startPlaylist(entry);
+          return;
+        }
+        if (!hasMedia(entry)) {
+          showFallback("Waiting for content");
+          return;
+        }
+        showMedia(entry);
+      }
+
+      function hasMedia(entry) {
+        return !!(entry && entry.type && (entry.url || entry.src || entry.id));
+      }
+
+      function startPlaylist(entry) {
+        var items = entry.items || entry.playlist || [];
+        var usable = [];
+        var i;
+        for (i = 0; i < items.length; i++) {
+          if (hasMedia(items[i]) && items[i].type !== "playlist") usable.push(items[i]);
+        }
+        if (!usable.length) {
+          showFallback("Waiting for content");
+          return;
+        }
+        currentPlaylist = usable;
+        playlistIndex = 0;
+        playPlaylistItem();
+      }
+
+      function playPlaylistItem() {
+        var item, seconds;
+        if (!currentPlaylist || !currentPlaylist.length) return;
+        if (playlistIndex >= currentPlaylist.length) playlistIndex = 0;
+        item = currentPlaylist[playlistIndex];
+        showMedia(item);
+        seconds = toInt(item.duration, DEFAULT_ITEM_SECONDS);
+        if (seconds < 1) seconds = DEFAULT_ITEM_SECONDS;
+        playlistTimer = setTimeout(function () {
+          playlistIndex += 1;
+          playPlaylistItem();
+        }, seconds * 1000);
+      }
+
+      function stopPlaylist() {
+        if (playlistTimer) {
+          clearTimeout(playlistTimer);
+          playlistTimer = null;
+        }
+        currentPlaylist = null;
+      }
+
+      function showMedia(entry) {
+        var type = String(entry.type || "").toLowerCase();
+        var url = "";
+        player.innerHTML = "";
+
+        if (type === "slides") {
+          url = slidesEmbedUrl(entry.url || entry.src || entry.id, getDelayMs(entry));
+          showIframe(url, type, "autoplay; fullscreen");
+        } else if (type === "youtube") {
+          url = youtubeEmbedUrl(entry.url || entry.src || entry.id);
+          if (!url) {
+            showFallback("Can't read that YouTube link");
+            return;
+          }
+          showIframe(url, type, "autoplay; fullscreen; encrypted-media");
+        } else if (type === "video") {
+          url = entry.url || entry.src || "";
+          showVideo(url, type);
+        } else if (type === "image") {
+          url = entry.url || entry.src || "";
+          showImage(url, type);
+        } else {
+          showFallback("Unknown content type");
+          return;
+        }
+
+        hideEnroll();
+        fallback.style.display = "none";
+        player.style.display = "block";
+        player.setAttribute("aria-hidden", "false");
+        setState(type, url);
+      }
+
+      function showIframe(url, type, allow) {
+        var iframe = document.createElement("iframe");
+        iframe.src = url;
+        iframe.setAttribute("allow", allow || "autoplay; fullscreen");
+        iframe.setAttribute("allowfullscreen", "true");
+        iframe.setAttribute("referrerpolicy", "no-referrer-when-downgrade");
+        iframe.setAttribute("title", "Albany Lions marquee");
+        player.appendChild(iframe);
+        setState(type, url);
+      }
+
+      function showVideo(url, type) {
+        var video = document.createElement("video");
+        video.src = url;
+        video.muted = true;
+        video.autoplay = true;
+        video.loop = true;
+        video.playsInline = true;
+        video.setAttribute("muted", "");
+        video.setAttribute("autoplay", "");
+        video.setAttribute("loop", "");
+        video.setAttribute("playsinline", "");
+        video.setAttribute("webkit-playsinline", "");
+        video.setAttribute("preload", "auto");
+        player.appendChild(video);
+        try {
+          var playPromise = video.play();
+          if (playPromise && playPromise.catch) playPromise.catch(function () {});
+        } catch (e) {}
+        setState(type, url);
+      }
+
+      function showImage(url, type) {
+        var img = document.createElement("img");
+        img.src = url;
+        img.alt = "Albany Lions marquee";
+        player.appendChild(img);
+        setState(type, url);
+      }
+
+      function showFallback(message) {
+        stopPlaylist();
+        hideEnroll();
+        player.innerHTML = "";
+        player.style.display = "none";
+        player.setAttribute("aria-hidden", "true");
+        fallback.style.display = "flex";
+        tvNameEl.textContent = tvName;
+        fallbackMsgEl.textContent = message || "Waiting for content";
+        setState("fallback", "");
+      }
+
+      function setState(type, url) {
+        document.body.setAttribute("data-content-type", type || "fallback");
+        document.body.setAttribute("data-content-url", url || "");
+        document.body.setAttribute("data-tv", tvId);
+        document.body.setAttribute("data-tv-name", tvName);
+        document.body.setAttribute("data-device-id", device.id);
+        if (type !== "enroll") document.body.removeAttribute("data-enroll-code");
+      }
+
+      function getDelayMs(entry) {
+        var fromConfig = toInt(entry.delayms || entry.delayMs, 0);
+        var match;
+        if (fromConfig > 0) return fromConfig;
+        match = String(entry.url || entry.src || "").match(/delayms=(\d+)/i);
+        if (match) return parseInt(match[1], 10);
+        return DEFAULT_SLIDE_MS;
+      }
+
+      function slidesEmbedUrl(input, delayms) {
+        var raw = String(input || "").trim();
+        var id = "";
+        var published = false;
+        var match, base;
+
+        match = raw.match(/\/presentation\/d\/e\/([^/?#]+)/);
+        if (match) {
+          id = match[1];
+          published = true;
+        } else {
+          match = raw.match(/\/presentation\/d\/([^/?#]+)/);
+          if (match) {
+            id = match[1];
+            if (id === "e") published = true;
+          } else if (raw) {
+            id = raw.replace(/^e\//, "");
+            if (id.indexOf("2PACX-") === 0) published = true;
+          }
+        }
+
+        id = id.split("?")[0];
+        base = published
+          ? "https://docs.google.com/presentation/d/e/" + id + "/embed"
+          : "https://docs.google.com/presentation/d/" + id + "/embed";
+        return base + "?start=true&loop=true&delayms=" + delayms + "&rm=minimal";
+      }
+
+      function youtubeEmbedUrl(input) {
+        var id = youtubeId(input);
+        if (!id) return "";
+        return "https://www.youtube-nocookie.com/embed/" + id +
+          "?autoplay=1&mute=1&loop=1&playlist=" + id +
+          "&controls=0&modestbranding=1&rel=0&fs=0&iv_load_policy=3&disablekb=1&playsinline=1";
+      }
+
+      function youtubeId(input) {
+        var raw = String(input || "").trim();
+        var match;
+        if (!raw) return "";
+        if (/^[\w-]{11}$/.test(raw)) return raw;
+        match = raw.match(/[?&]v=([\w-]{11})/);
+        if (match) return match[1];
+        match = raw.match(/youtu\.be\/([\w-]{11})/);
+        if (match) return match[1];
+        match = raw.match(/youtube(?:-nocookie)?\.com\/embed\/([\w-]{11})/);
+        if (match) return match[1];
+        match = raw.match(/youtube(?:-nocookie)?\.com\/shorts\/([\w-]{11})/);
+        if (match) return match[1];
+        match = raw.match(/youtube(?:-nocookie)?\.com\/live\/([\w-]{11})/);
+        if (match) return match[1];
+        return "";
+      }
+
+      function toInt(value, fallback) {
+        var n = parseInt(value, 10);
+        return isNaN(n) ? fallback : n;
+      }
+
+      function scheduleNightlyReload(hour) {
+        var now = new Date();
+        var next = new Date();
+        var ms;
+        hour = toInt(hour, DEFAULT_RELOAD_HOUR);
+        if (hour < 0 || hour > 23) hour = DEFAULT_RELOAD_HOUR;
+        next.setHours(hour, 0, 0, 0);
+        if (next.getTime() <= now.getTime()) {
+          next.setDate(next.getDate() + 1);
+        }
+        ms = next.getTime() - now.getTime();
+        if (window.__reloadTimer) clearTimeout(window.__reloadTimer);
+        window.__reloadTimer = setTimeout(function () {
+          location.reload();
+        }, ms);
+      }
+    })();
+  </script>
+</body>
+</html>
