@@ -1,0 +1,839 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Albany Lions Marquee</title>
+  <style>
+    :root {
+      --red: #C8102E;
+      --red-dark: #9b0c24;
+      --red-soft: #f8e8eb;
+      --ink: #161616;
+      --muted: #5a5a5a;
+      --line: #ead9dc;
+      --bg: #f6f2f2;
+      --white: #ffffff;
+      --green: #1b7a3d;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+      line-height: 1.45;
+    }
+    header {
+      background: var(--red);
+      color: var(--white);
+      text-align: center;
+      padding: 28px 20px 24px;
+    }
+    header .school {
+      letter-spacing: 0.5em;
+      font-size: 13px;
+      font-weight: 600;
+      margin: 0 0 4px 4px;
+    }
+    header h1 {
+      font-family: Georgia, "Times New Roman", Times, serif;
+      font-size: 48px;
+      letter-spacing: 0.14em;
+      margin: 0;
+      font-weight: 700;
+      line-height: 1;
+    }
+    header .rule {
+      width: 64px;
+      height: 3px;
+      background: var(--white);
+      margin: 14px auto 10px;
+    }
+    header p { margin: 0; font-size: 18px; font-weight: 500; }
+    header .who { margin-top: 8px; font-size: 13px; opacity: 0.85; }
+    main { max-width: 1120px; margin: 0 auto; padding: 24px 16px 64px; }
+    h2 { font-size: 22px; margin: 0 0 6px; }
+    .lede { margin: 0 0 16px; color: var(--muted); font-size: 16px; }
+    .card {
+      background: var(--white);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 22px;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.04);
+    }
+    .shared { margin-bottom: 28px; }
+    label { display: block; font-weight: 700; font-size: 15px; margin-bottom: 6px; }
+    input[type="text"], select, textarea {
+      width: 100%;
+      font-size: 18px;
+      padding: 12px 14px;
+      border: 2px solid #d8c6c9;
+      border-radius: 10px;
+      font-family: inherit;
+      color: var(--ink);
+      background: var(--white);
+    }
+    input[type="text"]:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--red);
+    }
+    .row { margin-bottom: 16px; }
+    .type-pill {
+      display: inline-block;
+      background: var(--red-soft);
+      color: var(--red-dark);
+      font-weight: 700;
+      font-size: 14px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      min-height: 32px;
+    }
+    .type-pill.warn { background: #fdeccc; color: #8a4b00; }
+    .type-pill.error { background: #fde8e8; color: #9b1c1c; }
+    .speeds { display: flex; flex-wrap: wrap; gap: 8px; }
+    .speeds button, .btn {
+      font-family: inherit;
+      font-size: 16px;
+      font-weight: 700;
+      border-radius: 10px;
+      border: 2px solid transparent;
+      cursor: pointer;
+      padding: 12px 18px;
+    }
+    .speeds button {
+      background: var(--bg);
+      border-color: #d8c6c9;
+      color: var(--ink);
+      min-width: 72px;
+    }
+    .speeds button[aria-pressed="true"] {
+      background: var(--red);
+      border-color: var(--red);
+      color: var(--white);
+    }
+    .actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 8px; }
+    .btn-primary { background: var(--red); color: var(--white); border-color: var(--red); font-size: 18px; padding: 14px 22px; }
+    .btn-primary:hover { background: var(--red-dark); border-color: var(--red-dark); }
+    .btn-secondary { background: var(--white); color: var(--red); border-color: var(--red); }
+    .btn-secondary:hover { background: var(--red-soft); }
+    .btn-quiet { background: transparent; color: var(--muted); border-color: #d8c6c9; }
+    .btn:disabled, .speeds button:disabled { opacity: 0.45; cursor: not-allowed; }
+    .tv-card .speeds { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+    .tv-card .speeds button { min-width: 0; padding: 10px 4px; font-size: 14px; }
+    .hint { color: var(--muted); font-size: 14px; margin: 6px 0 0; }
+    .error {
+      background: #fde8e8;
+      color: #8a1212;
+      border-radius: 10px;
+      padding: 12px 14px;
+      margin-top: 10px;
+      font-size: 15px;
+      display: none;
+    }
+    .error.show { display: block; }
+    .tvs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+    .tv-card h3 {
+      margin: 0;
+      font-size: 13px;
+      letter-spacing: 0.12em;
+      color: var(--red);
+      text-transform: uppercase;
+    }
+    .tv-name {
+      font-size: 22px;
+      font-weight: 700;
+      width: 100%;
+      border: 2px dashed transparent;
+      padding: 6px 8px;
+      margin: 4px -8px 10px;
+      border-radius: 8px;
+      font-family: inherit;
+      background: transparent;
+    }
+    .tv-name:hover, .tv-name:focus { border-color: #d8c6c9; background: #fff; outline: none; }
+    .status-line { display: flex; align-items: center; gap: 8px; margin: -4px 0 12px; font-size: 14px; font-weight: 700; }
+    .dot { width: 10px; height: 10px; border-radius: 50%; background: #b0b0b0; flex: 0 0 10px; }
+    .dot.on { background: var(--green); }
+    .status-line.online { color: var(--green); }
+    .status-line.offline { color: var(--muted); }
+    .now {
+      background: var(--bg);
+      border-radius: 10px;
+      padding: 12px 14px;
+      margin-bottom: 14px;
+      min-height: 74px;
+    }
+    .now .label { font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); font-weight: 700; }
+    .now .value { font-size: 18px; font-weight: 700; margin-top: 2px; }
+    .now .sub { font-size: 14px; color: var(--muted); }
+    .custom .now { background: var(--red-soft); }
+    .save-row { display: flex; gap: 8px; flex-wrap: wrap; }
+    .save-row input, .save-row select { flex: 1; min-width: 160px; }
+    .hidden { display: none !important; }
+    .banner-row input { margin-bottom: 8px; }
+    .empty {
+      background: var(--white);
+      border: 1px dashed #d8c6c9;
+      border-radius: 16px;
+      padding: 28px 22px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 16px;
+    }
+    .pending-list { display: flex; flex-direction: column; gap: 12px; }
+    .pending-item {
+      border: 2px dashed #d8c6c9;
+      border-radius: 12px;
+      padding: 14px;
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      gap: 12px;
+      align-items: center;
+    }
+    .pending-code {
+      font-family: Georgia, "Times New Roman", Times, serif;
+      font-size: 32px;
+      letter-spacing: 0.18em;
+      font-weight: 700;
+      color: var(--red);
+    }
+    .pending-meta { color: var(--muted); font-size: 14px; }
+    .pending-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .pending-actions input { width: 200px; }
+    .type-code { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 16px; align-items: end; }
+    .type-code .field { flex: 1; min-width: 140px; }
+    footer { text-align: center; color: var(--muted); font-size: 14px; padding: 8px 16px 32px; }
+    #toast {
+      position: fixed;
+      left: 50%;
+      bottom: 24px;
+      transform: translateX(-50%) translateY(20px);
+      background: var(--ink);
+      color: var(--white);
+      padding: 14px 22px;
+      border-radius: 999px;
+      font-weight: 700;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s, transform 0.2s;
+      z-index: 20;
+    }
+    #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+    #toast.ok { background: var(--green); }
+    #busy { position: fixed; inset: 0; background: rgba(255,255,255,0.5); display: none; z-index: 15; }
+    #busy.show { display: block; }
+    @media (max-width: 900px) {
+      .tvs { grid-template-columns: 1fr; }
+      header h1 { font-size: 36px; }
+      .pending-item { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="school">ALBANY</div>
+    <h1>LIONS</h1>
+    <div class="rule"></div>
+    <p>Marquee</p>
+    <div class="who" id="who">Sign in with your Albany ISD account</div>
+  </header>
+  <main>
+    <section class="card shared" id="shared">
+      <h2>Play on every TV</h2>
+      <p class="lede">Paste a published Google Slides link, a YouTube link, or a photo or video file. This will also clear any one-TV specials so all screens match.</p>
+
+      <div class="row">
+        <label for="shared-url">Link</label>
+        <input type="text" id="shared-url" placeholder="Paste a link here" autocomplete="off">
+        <div id="shared-type" class="type-pill hidden" style="margin-top:10px"></div>
+        <div id="shared-error" class="error"></div>
+      </div>
+
+      <div class="row" id="shared-speed-row">
+        <label>How long on each slide?</label>
+        <div class="speeds" id="shared-speeds" data-target="shared"></div>
+      </div>
+
+      <div class="row">
+        <label for="library">Or pick something you saved</label>
+        <div class="save-row">
+          <select id="library">
+            <option value="">Choose a saved item…</option>
+          </select>
+          <button type="button" class="btn btn-secondary" id="use-library">Use this</button>
+          <button type="button" class="btn btn-quiet" id="delete-library">Remove</button>
+        </div>
+      </div>
+
+      <div class="actions">
+        <button type="button" class="btn btn-primary" id="send-all">Send to all TVs</button>
+        <button type="button" class="btn btn-secondary" id="save-library-open">Save this for later</button>
+      </div>
+      <div class="row hidden" id="save-box" style="margin-top:14px">
+        <label for="save-name">Name (for example, Daily Announcements)</label>
+        <div class="save-row">
+          <input type="text" id="save-name" placeholder="Daily Announcements">
+          <button type="button" class="btn btn-secondary" id="save-library">Save</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="pending-section" class="hidden">
+      <h2>Pending new screens</h2>
+      <p class="lede">A TV is waiting with a code on its screen. Type a name and add it. It will start playing the shared item right away.</p>
+      <div class="card">
+        <div class="pending-list" id="pending-list"></div>
+        <div class="type-code" id="type-code-row">
+          <div class="field">
+            <label for="typed-code">Or type a code</label>
+            <input type="text" id="typed-code" placeholder="ABCD" maxlength="6" autocomplete="off">
+          </div>
+          <div class="field">
+            <label for="typed-name">Name</label>
+            <input type="text" id="typed-name" placeholder="Front Hall" maxlength="40">
+          </div>
+          <button type="button" class="btn btn-primary" id="typed-add">Add this screen</button>
+        </div>
+        <div id="pending-error" class="error"></div>
+      </div>
+    </section>
+
+    <h2 style="margin-top:28px">Screens</h2>
+    <p class="lede" id="screens-lede">Each hallway TV appears here after you add its code. Click a name to rename it.</p>
+    <div class="tvs" id="tvs"></div>
+    <div class="empty hidden" id="screens-empty">No screens yet. On a new TV, open the marquee player and you’ll see a short code. Add that code here.</div>
+
+    <section class="card" style="margin-top:28px">
+      <h2>Message at the bottom of the screens</h2>
+      <p class="lede">Optional. This scrolls across the bottom of every TV. Leave it blank if you do not want a message.</p>
+      <div class="banner-row">
+        <input type="text" id="banner" maxlength="280" placeholder="Go Lions! — pep rally Friday at 2:00">
+        <div class="actions">
+          <button type="button" class="btn btn-secondary" id="save-banner">Update message</button>
+          <button type="button" class="btn btn-quiet" id="clear-banner">Clear message</button>
+        </div>
+      </div>
+    </section>
+  </main>
+  <footer>Changes show up on the TVs within about a minute — sooner for a new screen that is still waiting. You can bookmark this page.</footer>
+  <div id="toast" role="status"></div>
+  <div id="busy"></div>
+
+  <script>
+    (function () {
+      var SPEEDS = [
+        { label: "5 sec", ms: 5000 },
+        { label: "8 sec", ms: 8000 },
+        { label: "10 sec", ms: 10000 },
+        { label: "15 sec", ms: 15000 }
+      ];
+      var state = null;
+      var sharedDelay = 8000;
+
+      document.addEventListener("DOMContentLoaded", function () {
+        buildSpeeds("shared-speeds", 8000);
+        $("shared-url").addEventListener("input", function () { previewLink("shared"); });
+        $("shared-url").addEventListener("paste", function () {
+          setTimeout(function () { previewLink("shared"); }, 0);
+        });
+        $("send-all").addEventListener("click", onSendAll);
+        $("use-library").addEventListener("click", onUseLibrary);
+        $("delete-library").addEventListener("click", onDeleteLibrary);
+        $("save-library-open").addEventListener("click", function () {
+          $("save-box").classList.toggle("hidden");
+          $("save-name").focus();
+        });
+        $("save-library").addEventListener("click", onSaveLibrary);
+        $("save-banner").addEventListener("click", function () { onSetBanner($("banner").value); });
+        $("clear-banner").addEventListener("click", function () {
+          $("banner").value = "";
+          onSetBanner("");
+        });
+        $("typed-add").addEventListener("click", function () {
+          onApprove($("typed-code").value, $("typed-name").value);
+        });
+        loadState();
+      });
+
+      function loadState() {
+        busy(true);
+        run("getState", [], function (data) {
+          busy(false);
+          if (!data || data.ok === false) {
+            toast(data && data.error ? data.error : "Could not load the marquee.", false);
+            return;
+          }
+          applyState(data);
+        });
+      }
+
+      function applyState(data) {
+        state = data;
+        $("who").textContent = data.email
+          ? "Signed in as " + data.email
+          : "Signed in with your Albany ISD account";
+        $("banner").value = data.banner || "";
+        fillLibrary();
+        renderPending();
+        renderTvs();
+      }
+
+      function fillLibrary() {
+        var select = $("library");
+        var items = (state && state.library) || [];
+        var i, html = '<option value="">Choose a saved item…</option>';
+        for (i = 0; i < items.length; i++) {
+          html += '<option value="' + escapeAttr(items[i].id) + '">' + escapeHtml(items[i].name) + "</option>";
+        }
+        select.innerHTML = html;
+        $("delete-library").disabled = items.length === 0;
+        $("use-library").disabled = items.length === 0;
+      }
+
+      function renderPending() {
+        var list = (state && state.pending) || [];
+        var section = $("pending-section");
+        var root = $("pending-list");
+        var i, p, html = "";
+        if (!list.length) {
+          section.classList.add("hidden");
+          root.innerHTML = "";
+          return;
+        }
+        section.classList.remove("hidden");
+        for (i = 0; i < list.length; i++) {
+          p = list[i];
+          html +=
+            '<div class="pending-item" data-code="' + escapeAttr(p.code) + '">' +
+              '<div class="pending-code" data-testid="pending-code">' + escapeHtml(p.code) + "</div>" +
+              '<div class="pending-meta">' +
+                escapeHtml(p.lastSeenLabel || "Waiting") +
+                (p.width && p.height ? " · " + p.width + "×" + p.height : "") +
+              "</div>" +
+              '<div class="pending-actions">' +
+                '<input type="text" id="pend-name-' + i + '" placeholder="Front Hall" maxlength="40" aria-label="Name for code ' + escapeAttr(p.code) + '">' +
+                '<button type="button" class="btn btn-primary pend-add" data-index="' + i + '" data-code="' + escapeAttr(p.code) + '">Add this screen</button>' +
+              "</div>" +
+            "</div>";
+        }
+        root.innerHTML = html;
+        root.onclick = function (e) {
+          var btn = e.target;
+          var code, input;
+          if (!btn || !btn.classList || !btn.classList.contains("pend-add")) return;
+          code = btn.getAttribute("data-code");
+          input = $("pend-name-" + btn.getAttribute("data-index"));
+          onApprove(code, input ? input.value : "");
+        };
+      }
+
+      function renderTvs() {
+        var root = $("tvs");
+        var empty = $("screens-empty");
+        var list = (state && state.screens) || [];
+        var html = "";
+        var i;
+        if (!list.length) {
+          root.innerHTML = "";
+          empty.classList.remove("hidden");
+          return;
+        }
+        empty.classList.add("hidden");
+        for (i = 0; i < list.length; i++) html += tvCard(list[i]);
+        root.innerHTML = html;
+        for (i = 0; i < list.length; i++) bindTv(list[i].id);
+      }
+
+      function tvCard(screen) {
+        var id = screen.id;
+        var custom = !!screen.hasOverride;
+        var online = !!screen.online;
+        return (
+          '<article class="card tv-card' + (custom ? " custom" : "") + '" id="tv-card-' + escapeAttr(id) + '" data-tv="' + escapeAttr(id) + '">' +
+            "<h3>Screen</h3>" +
+            '<input class="tv-name" id="name-' + escapeAttr(id) + '" value="' + escapeAttr(screen.name) + '" aria-label="Name of ' + escapeAttr(screen.name) + '">' +
+            '<div class="status-line ' + (online ? "online" : "offline") + '">' +
+              '<span class="dot' + (online ? " on" : "") + '"></span>' +
+              '<span>' + escapeHtml(screen.lastSeenLabel || (online ? "Online" : "Offline")) + "</span>" +
+            "</div>" +
+            '<div class="now"><div class="label">Now showing</div>' +
+              '<div class="value">' + escapeHtml(screen.playing || "Nothing yet") + "</div>" +
+              '<div class="sub">' + escapeHtml(screen.playingSub || "") + "</div></div>" +
+            '<div class="row"><label for="url-' + escapeAttr(id) + '">Different link for this TV only</label>' +
+              '<input type="text" id="url-' + escapeAttr(id) + '" placeholder="Paste a link" autocomplete="off">' +
+              '<div id="type-' + escapeAttr(id) + '" class="type-pill hidden" style="margin-top:10px"></div>' +
+              '<div id="error-' + escapeAttr(id) + '" class="error"></div></div>' +
+            '<div class="row" id="speed-row-' + escapeAttr(id) + '"><label>How long on each slide?</label>' +
+              '<div class="speeds" id="speeds-' + escapeAttr(id) + '" data-target="' + escapeAttr(id) + '"></div></div>' +
+            '<div class="actions">' +
+              '<button type="button" class="btn btn-primary" id="send-' + escapeAttr(id) + '">Send to this TV only</button>' +
+              '<button type="button" class="btn btn-quiet" id="clear-' + escapeAttr(id) + '"' + (custom ? "" : " disabled") + ">Back to default</button>" +
+            "</div>" +
+            '<div class="row" style="margin-top:16px"><label for="banner-' + escapeAttr(id) + '">Message on this TV</label>' +
+              '<input type="text" id="banner-' + escapeAttr(id) + '" maxlength="280" value="' + escapeAttr(screen.banner || "") + '">' +
+              '<p class="hint">' + (screen.bannerOwn ? "This TV has its own message." : "Using the message shared with every TV.") + "</p>" +
+              '<div class="actions">' +
+                '<button type="button" class="btn btn-secondary" id="save-banner-' + escapeAttr(id) + '">Update</button>' +
+                '<button type="button" class="btn btn-quiet" id="inherit-banner-' + escapeAttr(id) + '">Use the shared message</button>' +
+              "</div></div>" +
+            '<div class="actions">' +
+              '<button type="button" class="btn btn-quiet" id="remove-' + escapeAttr(id) + '">Remove this screen</button>' +
+            "</div>" +
+          "</article>"
+        );
+      }
+
+      function bindTv(id) {
+        buildSpeeds("speeds-" + id, 8000);
+        $("url-" + id).addEventListener("input", function () { previewLink(id); });
+        $("url-" + id).addEventListener("paste", function () {
+          setTimeout(function () { previewLink(id); }, 0);
+        });
+        $("send-" + id).addEventListener("click", function () { onSendTv(id); });
+        $("clear-" + id).addEventListener("click", function () { onClearTv(id); });
+        $("name-" + id).addEventListener("change", function () { onRename(id); });
+        $("name-" + id).addEventListener("keydown", function (e) {
+          if (e.key === "Enter") { e.preventDefault(); $("name-" + id).blur(); }
+        });
+        $("save-banner-" + id).addEventListener("click", function () { onSetTvBanner(id, false); });
+        $("inherit-banner-" + id).addEventListener("click", function () { onSetTvBanner(id, true); });
+        $("remove-" + id).addEventListener("click", function () { onRemove(id); });
+      }
+
+      function previewLink(target) {
+        var input = target === "shared" ? $("shared-url") : $("url-" + target);
+        var pill = target === "shared" ? $("shared-type") : $("type-" + target);
+        var err = target === "shared" ? $("shared-error") : $("error-" + target);
+        var speedRow = target === "shared" ? $("shared-speed-row") : $("speed-row-" + target);
+        var found = detectLink(input.value);
+        err.classList.remove("show");
+        err.textContent = "";
+        if (!String(input.value || "").trim()) {
+          pill.className = "type-pill hidden";
+          speedRow.classList.remove("hidden");
+          return;
+        }
+        pill.classList.remove("hidden");
+        if (found.ok) {
+          pill.className = "type-pill";
+          pill.textContent = "Looks like: " + found.label;
+          if (speedRow) speedRow.classList.toggle("hidden", found.type !== "slides");
+        } else {
+          pill.className = "type-pill " + (found.unpublished ? "warn" : "error");
+          pill.textContent = found.unpublished ? "This is not the published link yet" : "I can't use this link yet";
+          err.textContent = found.error;
+          err.classList.add("show");
+          if (speedRow) speedRow.classList.toggle("hidden", !found.unpublished);
+        }
+      }
+
+      function itemFromForm(target) {
+        var input = target === "shared" ? $("shared-url") : $("url-" + target);
+        var delay = target === "shared" ? sharedDelay : speedValue(target);
+        var found = detectLink(input.value);
+        if (!found.ok) return found;
+        var item = { type: found.type, url: found.url };
+        if (found.type === "slides") item.delayms = delay;
+        return { ok: true, item: item };
+      }
+
+      function onSendAll() {
+        var found = itemFromForm("shared");
+        if (!found.ok) {
+          showError("shared-error", found.error);
+          return;
+        }
+        busy(true);
+        run("sendToAll", [found.item, {}], function (data) {
+          busy(false);
+          if (!handleResult(data, "shared-error")) return;
+          applyState(data);
+          toast("Sent to all TVs. They will update within about a minute.", true);
+        });
+      }
+
+      function onSendTv(id) {
+        var found = itemFromForm(id);
+        if (!found.ok) {
+          showError("error-" + id, found.error);
+          return;
+        }
+        busy(true);
+        run("sendToTv", [id, found.item], function (data) {
+          busy(false);
+          if (!handleResult(data, "error-" + id)) return;
+          applyState(data);
+          toast("Sent to " + screenName(id, data) + ". It will update within about a minute.", true);
+        });
+      }
+
+      function onClearTv(id) {
+        busy(true);
+        run("clearTv", [id], function (data) {
+          busy(false);
+          if (!handleResult(data, "error-" + id)) return;
+          applyState(data);
+          toast("This TV will go back to the shared item within about a minute.", true);
+        });
+      }
+
+      function onRename(id) {
+        var name = $("name-" + id).value;
+        busy(true);
+        run("renameTv", [id, name], function (data) {
+          busy(false);
+          if (!handleResult(data, "error-" + id)) return;
+          applyState(data);
+          toast("Saved the name " + screenName(id, data) + ".", true);
+        });
+      }
+
+      function onApprove(code, name) {
+        if (!String(code || "").trim()) {
+          showError("pending-error", "Type the code shown on the TV.");
+          return;
+        }
+        if (!String(name || "").trim()) {
+          showError("pending-error", "Please type a name for this screen, like Front Hall.");
+          return;
+        }
+        busy(true);
+        run("approvePending", [code, name], function (data) {
+          busy(false);
+          if (!handleResult(data, "pending-error")) return;
+          $("typed-code").value = "";
+          $("typed-name").value = "";
+          applyState(data);
+          toast("Added " + String(name).trim() + ". It will start playing in a few seconds.", true);
+        });
+      }
+
+      function onRemove(id) {
+        var name = screenName(id, state);
+        if (!window.confirm("Remove “" + name + "” from the list? If the TV is still on, it will show a new code and you can add it again.")) return;
+        busy(true);
+        run("removeTv", [id], function (data) {
+          busy(false);
+          if (!handleResult(data, "error-" + id)) return;
+          applyState(data);
+          toast("Removed “" + name + "”.", true);
+        });
+      }
+
+      function onSetBanner(text) {
+        busy(true);
+        run("setBanner", [text], function (data) {
+          busy(false);
+          if (!handleResult(data, "shared-error")) return;
+          applyState(data);
+          toast(text ? "Updated the message on the TVs." : "Cleared the shared message.", true);
+        });
+      }
+
+      function onSetTvBanner(id, inherit) {
+        var text = $("banner-" + id).value;
+        busy(true);
+        run("setTvBanner", [id, text, inherit], function (data) {
+          busy(false);
+          if (!handleResult(data, "error-" + id)) return;
+          applyState(data);
+          toast(inherit ? "This TV will use the shared message." : "Updated the message on this TV.", true);
+        });
+      }
+
+      function onUseLibrary() {
+        var id = $("library").value;
+        var item = findLibrary(id);
+        if (!item) {
+          toast("Choose a saved item first.", false);
+          return;
+        }
+        $("shared-url").value = item.url || "";
+        if (item.delayms) setSpeed("shared", item.delayms);
+        previewLink("shared");
+        toast("Ready to send: " + item.name + ". Click Send to all TVs, or paste it on one TV.", true);
+      }
+
+      function onSaveLibrary() {
+        var found = itemFromForm("shared");
+        var name = $("save-name").value;
+        if (!found.ok) {
+          showError("shared-error", found.error);
+          return;
+        }
+        found.item.name = name;
+        busy(true);
+        run("saveLibraryItem", [found.item], function (data) {
+          busy(false);
+          if (!handleResult(data, "shared-error")) return;
+          applyState(data);
+          $("save-box").classList.add("hidden");
+          toast("Saved “" + name + "” so you can pick it later.", true);
+        });
+      }
+
+      function onDeleteLibrary() {
+        var id = $("library").value;
+        var item = findLibrary(id);
+        if (!item) {
+          toast("Choose a saved item to remove.", false);
+          return;
+        }
+        if (!window.confirm("Remove “" + item.name + "” from the saved list? This does not change what is already on the TVs.")) return;
+        busy(true);
+        run("deleteLibraryItem", [id], function (data) {
+          busy(false);
+          if (!handleResult(data, "shared-error")) return;
+          applyState(data);
+          toast("Removed “" + item.name + "”.", true);
+        });
+      }
+
+      function findLibrary(id) {
+        var items = (state && state.library) || [];
+        var i;
+        for (i = 0; i < items.length; i++) if (items[i].id === id) return items[i];
+        return null;
+      }
+
+      function screenName(id, data) {
+        var list = (data && data.screens) || [];
+        var i;
+        for (i = 0; i < list.length; i++) if (list[i].id === id) return list[i].name;
+        return id;
+      }
+
+      function buildSpeeds(elementId, selected) {
+        var root = $(elementId);
+        var target, html = "", i;
+        if (!root) return;
+        target = root.getAttribute("data-target");
+        for (i = 0; i < SPEEDS.length; i++) {
+          html += '<button type="button" data-ms="' + SPEEDS[i].ms + '"' +
+            (SPEEDS[i].ms === selected ? ' aria-pressed="true"' : ' aria-pressed="false"') +
+            ">" + SPEEDS[i].label + "</button>";
+        }
+        root.innerHTML = html;
+        root.onclick = function (e) {
+          var btn = e.target;
+          if (!btn || !btn.getAttribute("data-ms")) return;
+          setSpeed(target, parseInt(btn.getAttribute("data-ms"), 10));
+        };
+      }
+
+      function setSpeed(target, ms) {
+        var root = target === "shared" ? $("shared-speeds") : $("speeds-" + target);
+        var buttons, i;
+        if (!root) return;
+        if (target === "shared") sharedDelay = ms;
+        root.setAttribute("data-ms", String(ms));
+        buttons = root.getElementsByTagName("button");
+        for (i = 0; i < buttons.length; i++) {
+          buttons[i].setAttribute("aria-pressed", buttons[i].getAttribute("data-ms") === String(ms) ? "true" : "false");
+        }
+      }
+
+      function speedValue(target) {
+        var root = $("speeds-" + target);
+        var marked = root && root.getAttribute("data-ms");
+        var i, buttons;
+        if (marked) return parseInt(marked, 10);
+        if (!root) return 8000;
+        buttons = root.getElementsByTagName("button");
+        for (i = 0; i < buttons.length; i++) {
+          if (buttons[i].getAttribute("aria-pressed") === "true") {
+            return parseInt(buttons[i].getAttribute("data-ms"), 10);
+          }
+        }
+        return 8000;
+      }
+
+      function detectLink(raw) {
+        var url = String(raw || "").trim();
+        var youtube = /(?:youtube(?:-nocookie)?\.com\/(?:watch\?.*v=|embed\/|shorts\/|live\/)|youtu\.be\/)([\w-]{11})|^([\w-]{11})$/;
+        if (!url) return { ok: false, error: "Please paste a link first." };
+        if (youtube.test(url) && (url.indexOf("youtu") !== -1 || /^[\w-]{11}$/.test(url))) {
+          return { ok: true, type: "youtube", url: url, label: "YouTube video" };
+        }
+        if (/\/presentation\/d\/e\//i.test(url) || /^2PACX-/.test(url)) {
+          return { ok: true, type: "slides", url: url, published: true, label: "Google Slides" };
+        }
+        if (/docs\.google\.com\/presentation/i.test(url) || /\/presentation\/d\//i.test(url)) {
+          return {
+            ok: false,
+            type: "slides",
+            unpublished: true,
+            url: url,
+            error: "This looks like the editing link, not the published one. In Google Slides, open File, then Share, then Publish to web. Click Publish, copy that new link, and paste it here. The TVs are not signed into Google, so they cannot open an unpublished deck."
+          };
+        }
+        if (!/^https?:\/\//i.test(url)) {
+          return { ok: false, error: "Please paste a full link that starts with https://" };
+        }
+        if (/\.(mp4|webm|ogv|ogg|mov)(\?|#|$)/i.test(url)) {
+          return { ok: true, type: "video", url: url, label: "Video file" };
+        }
+        if (/\.(jpe?g|png|gif|svg|webp|bmp)(\?|#|$)/i.test(url)) {
+          return { ok: true, type: "image", url: url, label: "Photo or image" };
+        }
+        return {
+          ok: false,
+          error: "I couldn't tell what this link is. It does not look like a published Google Slides deck, a YouTube video, or a direct photo or video file. If this is a Google Slides deck, publish it first: File > Share > Publish to web, then paste the link it gives you."
+        };
+      }
+
+      function run(name, args, onSuccess) {
+        var runner;
+        if (!window.google || !google.script || !google.script.run) {
+          toast("This page needs to be opened from the Google Apps Script web app.", false);
+          busy(false);
+          return;
+        }
+        runner = google.script.run
+          .withSuccessHandler(onSuccess)
+          .withFailureHandler(function (err) {
+            busy(false);
+            toast((err && err.message) ? err.message : "Something went wrong. Please try again.", false);
+          });
+        runner[name].apply(runner, args);
+      }
+
+      function handleResult(data, errorId) {
+        if (!data || data.ok === false) {
+          showError(errorId, (data && data.error) || "Something went wrong. Please try again.");
+          return false;
+        }
+        return true;
+      }
+
+      function showError(id, message) {
+        var el = $(id);
+        if (!el) {
+          toast(message, false);
+          return;
+        }
+        el.textContent = message;
+        el.classList.add("show");
+      }
+
+      function toast(message, ok) {
+        var el = $("toast");
+        el.textContent = message;
+        el.className = ok ? "show ok" : "show";
+        setTimeout(function () { el.classList.remove("show"); }, 4000);
+      }
+
+      function busy(on) { $("busy").className = on ? "show" : ""; }
+      function $(id) { return document.getElementById(id); }
+      function escapeHtml(value) {
+        return String(value == null ? "" : value)
+          .replace(/&/g, "&amp;").replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+      }
+      function escapeAttr(value) { return escapeHtml(value).replace(/'/g, "&#39;"); }
+    })();
+  </script>
+</body>
+</html>

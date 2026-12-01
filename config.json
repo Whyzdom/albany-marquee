@@ -1,0 +1,15 @@
+{
+  "pollSeconds": 60,
+  "reloadHour": 3,
+  "names": {
+    "1": "TV 1",
+    "2": "TV 2",
+    "3": "TV 3"
+  },
+  "default": {
+    "type": "slides",
+    "url": "",
+    "delayms": 8000
+  },
+  "overrides": {}
+}

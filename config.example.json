@@ -1,0 +1,41 @@
+{
+  "pollSeconds": 60,
+  "reloadHour": 3,
+  "names": {
+    "1": "Front hallway",
+    "2": "Cafeteria",
+    "3": "Gym"
+  },
+  "default": {
+    "type": "slides",
+    "url": "https://docs.google.com/presentation/d/e/PASTE_YOUR_PUBLISHED_ID/pub",
+    "delayms": 8000
+  },
+  "overrides": {
+    "tv2": {
+      "type": "youtube",
+      "url": "https://www.youtube.com/watch?v=YOUTUBE_VIDEO_ID"
+    },
+    "tv3": {
+      "type": "playlist",
+      "items": [
+        {
+          "type": "slides",
+          "url": "https://docs.google.com/presentation/d/e/PASTE_YOUR_PUBLISHED_ID/pub",
+          "delayms": 8000,
+          "duration": 60
+        },
+        {
+          "type": "image",
+          "url": "https://example.com/announcement.jpg",
+          "duration": 15
+        },
+        {
+          "type": "video",
+          "url": "https://example.com/highlights.mp4",
+          "duration": 30
+        }
+      ]
+    }
+  }
+}
