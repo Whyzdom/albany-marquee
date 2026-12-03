@@ -204,6 +204,45 @@
     .pending-actions input { width: 200px; }
     .type-code { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 16px; align-items: end; }
     .type-code .field { flex: 1; min-width: 140px; }
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 0 0 22px;
+    }
+    .tab {
+      font-family: inherit;
+      font-size: 16px;
+      font-weight: 700;
+      border-radius: 999px;
+      border: 2px solid var(--red);
+      background: var(--white);
+      color: var(--red);
+      padding: 10px 18px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .tab[aria-selected="true"] {
+      background: var(--red);
+      color: var(--white);
+    }
+    .tab:hover { background: var(--red-soft); color: var(--red-dark); }
+    .tab[aria-selected="true"]:hover { background: var(--red-dark); color: var(--white); border-color: var(--red-dark); }
+    .tab:focus-visible { outline: 3px solid var(--red-dark); outline-offset: 2px; }
+    .tab-badge {
+      min-width: 22px;
+      height: 22px;
+      padding: 0 6px;
+      border-radius: 999px;
+      background: var(--red);
+      color: var(--white);
+      font-size: 13px;
+      line-height: 22px;
+      text-align: center;
+    }
+    .tab[aria-selected="true"] .tab-badge { background: var(--white); color: var(--red); }
     footer { text-align: center; color: var(--muted); font-size: 14px; padding: 8px 16px 32px; }
     #toast {
       position: fixed;
@@ -240,6 +279,11 @@
     <div class="who" id="who">Sign in with your Albany ISD account</div>
   </header>
   <main>
+    <div class="tabs" role="tablist" aria-label="Marquee">
+      <button type="button" class="tab" id="tab-marquee" role="tab" aria-selected="true" aria-controls="view-marquee" data-testid="tab-marquee">Marquee</button>
+      <button type="button" class="tab" id="tab-add-tv" role="tab" aria-selected="false" aria-controls="view-add-tv" data-testid="tab-add-tv">Add a TV<span class="tab-badge hidden" id="pending-badge" data-testid="pending-count"></span></button>
+    </div>
+    <div id="view-marquee" role="tabpanel" aria-labelledby="tab-marquee">
     <section class="card shared" id="shared">
       <h2>Play on every TV</h2>
       <p class="lede">Paste a published Google Slides link, a YouTube link, or a photo or video file. This will also clear any one-TV specials so all screens match.</p>
@@ -280,7 +324,25 @@
       </div>
     </section>
 
-    <section id="pending-section" class="hidden">
+    <h2 style="margin-top:28px">Screens</h2>
+    <p class="lede" id="screens-lede">Each hallway TV appears here after you add its code. Click a name to rename it.</p>
+    <div class="tvs" id="tvs"></div>
+    <div class="empty hidden" id="screens-empty">No screens yet. On a new TV, open the marquee player and you’ll see a short code. Add that code here.</div>
+
+    <section class="card" style="margin-top:28px">
+      <h2>Message at the bottom of the screens</h2>
+      <p class="lede">Optional. This scrolls across the bottom of every TV. Leave it blank if you do not want a message.</p>
+      <div class="banner-row">
+        <input type="text" id="banner" maxlength="280" placeholder="Go Lions! — pep rally Friday at 2:00">
+        <div class="actions">
+          <button type="button" class="btn btn-secondary" id="save-banner">Update message</button>
+          <button type="button" class="btn btn-quiet" id="clear-banner">Clear message</button>
+        </div>
+      </div>
+    </section>
+    </div>
+    <div id="view-add-tv" role="tabpanel" aria-labelledby="tab-add-tv" class="hidden">
+    <section id="pending-section">
       <h2>Pending new screens</h2>
       <p class="lede">A TV is waiting with a code on its screen. Type a name and add it. It will start playing the shared item right away.</p>
       <div class="card">
@@ -299,23 +361,7 @@
         <div id="pending-error" class="error"></div>
       </div>
     </section>
-
-    <h2 style="margin-top:28px">Screens</h2>
-    <p class="lede" id="screens-lede">Each hallway TV appears here after you add its code. Click a name to rename it.</p>
-    <div class="tvs" id="tvs"></div>
-    <div class="empty hidden" id="screens-empty">No screens yet. On a new TV, open the marquee player and you’ll see a short code. Add that code here.</div>
-
-    <section class="card" style="margin-top:28px">
-      <h2>Message at the bottom of the screens</h2>
-      <p class="lede">Optional. This scrolls across the bottom of every TV. Leave it blank if you do not want a message.</p>
-      <div class="banner-row">
-        <input type="text" id="banner" maxlength="280" placeholder="Go Lions! — pep rally Friday at 2:00">
-        <div class="actions">
-          <button type="button" class="btn btn-secondary" id="save-banner">Update message</button>
-          <button type="button" class="btn btn-quiet" id="clear-banner">Clear message</button>
-        </div>
-      </div>
-    </section>
+    </div>
   </main>
   <footer>Changes show up on the TVs within about a minute — sooner for a new screen that is still waiting. You can bookmark this page.</footer>
   <div id="toast" role="status"></div>
@@ -354,8 +400,19 @@
         $("typed-add").addEventListener("click", function () {
           onApprove($("typed-code").value, $("typed-name").value);
         });
+        $("tab-marquee").addEventListener("click", function () { showTab("marquee"); });
+        $("tab-add-tv").addEventListener("click", function () { showTab("add"); });
+        showTab("marquee");
         loadState();
       });
+
+      function showTab(name) {
+        var marquee = name !== "add";
+        $("view-marquee").classList.toggle("hidden", !marquee);
+        $("view-add-tv").classList.toggle("hidden", marquee);
+        $("tab-marquee").setAttribute("aria-selected", marquee ? "true" : "false");
+        $("tab-add-tv").setAttribute("aria-selected", marquee ? "false" : "true");
+      }
 
       function loadState() {
         busy(true);
@@ -394,15 +451,24 @@
 
       function renderPending() {
         var list = (state && state.pending) || [];
-        var section = $("pending-section");
         var root = $("pending-list");
+        var badge = $("pending-badge");
         var i, p, html = "";
+        if (badge) {
+          if (list.length) {
+            badge.textContent = String(list.length);
+            badge.classList.remove("hidden");
+            $("tab-add-tv").setAttribute("aria-label", "Add a TV, " + list.length + " waiting");
+          } else {
+            badge.textContent = "";
+            badge.classList.add("hidden");
+            $("tab-add-tv").removeAttribute("aria-label");
+          }
+        }
         if (!list.length) {
-          section.classList.add("hidden");
           root.innerHTML = "";
           return;
         }
-        section.classList.remove("hidden");
         for (i = 0; i < list.length; i++) {
           p = list[i];
           html +=
