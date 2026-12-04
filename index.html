@@ -222,6 +222,9 @@
       var tickerTrack = document.getElementById("ticker-track");
       var enrollEl = document.getElementById("enroll");
       var lastBanner = null;
+      var lastBannerTemplate = null;
+      var bannerTemplate = "";
+      var midnightTimer = null;
       var resolvedConfigUrl = resolveConfigUrl();
 
       document.addEventListener("contextmenu", prevent);
@@ -537,15 +540,54 @@
         return "";
       }
 
+      function isValidCalendarDate(year, month, day) {
+        if (month < 1 || month > 12 || day < 1 || day > 31) return false;
+        var dt = new Date(Date.UTC(year, month - 1, day));
+        return dt.getUTCFullYear() === year && dt.getUTCMonth() === month - 1 && dt.getUTCDate() === day;
+      }
+
+      function calendarDaysUntil(today, year, month, day) {
+        var from = Date.UTC(today.getFullYear(), today.getMonth(), today.getDate());
+        var to = Date.UTC(year, month - 1, day);
+        return Math.round((to - from) / 86400000);
+      }
+
+      function expandDayTokens(text, now) {
+        var today = now || new Date();
+        return String(text || "").replace(/\{\s*days\s*:\s*(\d{1,2})\s*\/\s*(\d{1,2})(?:\s*\/\s*(\d{4}))?\s*\}/gi, function (match, monthText, dayText, yearText) {
+          var month = parseInt(monthText, 10);
+          var day = parseInt(dayText, 10);
+          var year = yearText ? parseInt(yearText, 10) : today.getFullYear();
+          var days;
+          if (yearText) {
+            if (!isValidCalendarDate(year, month, day)) return match;
+            days = calendarDaysUntil(today, year, month, day);
+            return days < 0 ? "0" : String(days);
+          }
+          if (!isValidCalendarDate(year, month, day) || calendarDaysUntil(today, year, month, day) < 0) {
+            year += 1;
+          }
+          if (!isValidCalendarDate(year, month, day)) return match;
+          return String(calendarDaysUntil(today, year, month, day));
+        });
+      }
+
       function applyBanner(text) {
-        var value = String(text || "").trim();
-        if (value === lastBanner) return;
-        lastBanner = value;
-        document.body.setAttribute("data-banner", value);
+        bannerTemplate = String(text || "").trim();
+        renderTicker();
+        scheduleMidnightTicker();
+      }
+
+      function renderTicker() {
+        var shown = expandDayTokens(bannerTemplate);
+        if (shown === lastBanner && bannerTemplate === lastBannerTemplate) return;
+        lastBanner = shown;
+        lastBannerTemplate = bannerTemplate;
+        document.body.setAttribute("data-banner", bannerTemplate);
         if (!tickerEl || !tickerTrack) return;
-        tickerTrack.textContent = value;
+        tickerTrack.textContent = shown;
         tickerEl.className = "";
-        if (!value) {
+        if (!shown) {
           tickerEl.style.display = "none";
           tickerEl.setAttribute("aria-hidden", "true");
           return;
@@ -558,6 +600,20 @@
         } else {
           tickerEl.classList.add("center");
         }
+      }
+
+      function scheduleMidnightTicker() {
+        var now, next, delay;
+        if (midnightTimer) clearTimeout(midnightTimer);
+        now = new Date();
+        next = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
+        delay = next.getTime() - now.getTime();
+        if (!(delay > 0)) delay = 1000;
+        midnightTimer = setTimeout(function () {
+          midnightTimer = null;
+          renderTicker();
+          scheduleMidnightTicker();
+        }, delay);
       }
 
       function getTvName(config, id) {

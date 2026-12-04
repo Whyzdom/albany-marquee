@@ -165,6 +165,17 @@ If you would rather not use the control page, you can still host `config.json` n
 
 This is a backup for IT. Day-to-day changes and adding TVs are easier on the control page.
 
+## Ticker countdowns
+
+The bottom message can count days on the TV. Type the token in the message; the player fills in the number. It uses the TV’s local calendar date (Central Time on the school Fire TVs), updates each time the TV checks in, and again at local midnight.
+
+- `{days:12/25}` — days until that month and day. If it has already passed this year, the count rolls to next year. Today shows `0`.
+- `{days:12/25/2027}` — days until that exact date. Today or any past date shows `0`.
+
+Leading zeros are optional (`{days:1/5}`), spaces inside the braces are fine (`{ Days : 12 / 25 }`), and `days` can be any capitalization. A token the player does not understand, including a date that is not real, is left unchanged.
+
+Example: `Go Lions! {days:12/25} days till Christmas!` on December 4, 2026 shows `Go Lions! 21 days till Christmas!`.
+
 ## 7. Troubleshooting
 
 - **The TV shows a code and nothing else.** That is normal for a new screen. Add the code on the control page. Waiting codes expire after 24 hours; if that happens, reopen or refresh the player to get a new one. At most 20 TVs can wait at once.
